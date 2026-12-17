@@ -1,0 +1,62 @@
+#!/usr/bin/env -S uv run -q --script
+# /// script
+# dependencies = ["numpy", "torch", "transformers", "pillow", "requests",
+#   "shapely", "rasterio", "safetensors"]
+# ///
+import csv, json, math, os, sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import numpy as np, shapely
+from rasterio import Affine, features
+
+N = 1024
+
+
+def ha(g):
+    return g.area * 111320 ** 2 * math.cos(math.radians(g.centroid.y)) / 1e4
+
+
+def shape(m, s, inv, least=.17):
+    ps = []
+    if s >= least and m.any():
+        r, c = np.flatnonzero(m.any(1)), np.flatnonzero(m.any(0))
+        b = m[r[0]:r[-1] + 1, c[0]:c[-1] + 1]
+        ps = [shapely.Polygon(shapely.geometry.shape(g).exterior) for g, _ in
+              features.shapes(b.astype('uint8'), b,
+                              transform=Affine.translation(c[0], r[0]))]
+    if not ps: return
+    c = shapely.Point(N / 2, N / 2)
+    p = min(ps, key=lambda p: (p.distance(c), -p.area)).simplify(1)
+    p = shapely.transform(p, lambda a: np.array([inv(*v) for v in a]))
+    p = p.simplify(10 / 111320)
+    return p if ha(p) >= .1 else None
+
+
+def outline(M, lat, lon, get=None, least=.17):
+    import esri, model
+    k, m, s, (_, inv) = model.zoom(M, lambda k: esri.chip(
+        lat, lon, -k, get or esri.esri))
+    g = shape(m, float(s), inv, least)
+    return g, float(s), k, bool(model.edge(m) >= .02)
+
+
+def feature(M, r):
+    lat, lon = float(r['lat']), float(r['lon'])
+    try: g, s, k, e = outline(M, lat, lon)
+    except OSError: g, s, k, e = None, 0, 0, False
+    return dict(type='Feature', geometry=g and shapely.geometry.mapping(g),
+                properties=r | dict(
+                    outcome='clipped' if g and e else 'candidate' if g
+                    else 'abstained', score=round(s, 3), level=k,
+                    hectares=g and round(ha(g), 1)))
+
+
+if __name__ == '__main__':
+    import model, torch
+    a, w = sys.argv[1:], os.environ.get('WEIGHTS', os.path.join(
+        os.path.dirname(os.path.abspath(__file__)), '../model.safetensors'))
+    R = list(csv.DictReader(open(a[0]))) if len(a) == 1 else [
+        dict(lat=a[0], lon=a[1])]
+    M = model.load(w).to('cuda' if torch.cuda.is_available() else 'mps'
+                         if torch.backends.mps.is_available() else 'cpu').eval()
+    json.dump(dict(type='FeatureCollection',
+                   features=[feature(M, r) for r in R]), sys.stdout)

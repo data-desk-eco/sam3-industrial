@@ -2,7 +2,7 @@ import os
 import numpy as np, torch, torch.nn.functional as F
 import transformers as T
 
-N = os.environ.get('MODEL', 'facebook/sam2.1-hiera-large')
+N = os.environ.get('MODEL', 'facebook/sam3')
 V = 'sam3' in N
 R, G = (1008, 288) if V else (1024, 256)
 C = getattr(T, 'Sam3TrackerModel' if V else 'Sam2Model')
@@ -25,7 +25,11 @@ def target(m):
 
 def load(w=None):
     M = C.from_pretrained(N, torch_dtype=torch.float32).float()
-    w and M.load_state_dict(torch.load(w, 'cpu'), strict=False)
+    if w and w.endswith('.safetensors'):
+        from safetensors.torch import load_file
+        M.load_state_dict(load_file(w), strict=False)
+    elif w:
+        M.load_state_dict(torch.load(w, 'cpu'), strict=False)
     return M
 
 
