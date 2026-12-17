@@ -38,34 +38,33 @@ the session notes (`PLAN.md`, `test/sam3.md`) as they stood.
 - `origin` is the private repository `data-desk-eco/sam3-industrial`.
   There is no Hugging Face remote.
 
+## In the Data Desk archive
+
+From 17 December 2026 the archive draws its facility outlines with this
+model, as `sam3-industrial-0.1.0`. `../data-desk/docs/archive/outlines.md`
+describes the drawing runs.
+
+- `../data-desk/etl/fetch/segments.d/` holds a copy of `engine/`. Copy the
+  three files again after a change here, and change the version in `MODEL`
+  (`engine/outline.py`).
+- The server reads the weights from the raw run `data-desk/segments-model`.
+  Publish a new run there with a new checkpoint.
+- The private table `data-desk/outline-trials` holds this model's outlines
+  at every Sentinel-2 flare cluster and fine-sensor methane plume of the
+  archive, with the judge's answers. Review it at
+  `https://aerial.datadesk.eco/?layer=data-desk/outline-trials`.
+- `data/switch/` holds the run of 17 December: the 116,581 drawn points,
+  the prompts, the scripts and the judge's reviews.
+
 ## Before a release
 
 - Read the SAM License and confirm that the weights can be redistributed
   under it. The README states that they are subject to it.
+- Aerial links the model name on a facility card to
+  `huggingface.co/data-desk/sam3-industrial`. That page does not exist
+  yet.
 - Make the GitHub repository public and add a Hugging Face remote, as
   `../pelican` has.
-- `benchmarks/s2.parquet` is unreviewed. It is in the archive only as the
-  private table `data-desk/outline_trials`, which no other table reads.
-  `../data-desk/docs/archive/canonical.md` describes the table. To deliver
-  a new run, name the GeoJSON for the model and hand over every file:
-  `fetch/research trials sam3-industrial.geojson`, then
-  `make publish/data_desk/private/outline_trials`, in `../data-desk/etl`
-  under `data-desk env`.
-- Review the run at
-  `https://aerial.datadesk.eco/?layer=data-desk/outline-trials`. The page
-  hides the facility outlines.
-- The archive names this model `sam3-industrial`. The table gates, smooths
-  and de-duplicates the outlines: 615 of 1,743 are candidates.
-- `../data-desk` has one local commit that is not pushed: the judge's rule
-  as the block convention (`etl/judge/rule.md`, `tasks/check.md`,
-  `tasks/examine.md`). It changes how the server judges every facility.
-  Louis decides when it goes live.
-- The pipeline treats a model named `sam…` as the old SAM 2.1
-  (`outline_prompts.sql`, `targets.sql`, `outline_candidates.sql`, and
-  Aerial's `card/facility.js`). Change that before `fetch/segments` draws
-  with this model.
-- The next step into the facilities system is a model option in
-  `../data-desk/etl/fetch/segments`, so that its drawings reach the judge.
 
 ## Open items
 
