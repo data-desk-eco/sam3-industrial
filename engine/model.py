@@ -24,12 +24,11 @@ def target(m):
 
 
 def load(w=None):
-    M = C.from_pretrained(N, torch_dtype=torch.float32).float()
-    if w and w.endswith('.safetensors'):
-        from safetensors.torch import load_file
-        M.load_state_dict(load_file(w), strict=False)
-    elif w:
-        M.load_state_dict(torch.load(w, 'cpu'), strict=False)
+    f = dict(torch_dtype=torch.float32)
+    if w and os.path.isdir(w):
+        return C.from_pretrained(w, **f).float()
+    M = C.from_pretrained(N, **f).float()
+    w and M.load_state_dict(torch.load(w, 'cpu'), strict=False)
     return M
 
 

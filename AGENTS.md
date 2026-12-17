@@ -1,0 +1,64 @@
+# SAM 3 industrial
+
+`README.md` is the model card. This file is for work on the repository.
+
+## Layout
+
+- `model.safetensors`, `config.json`: run E step 3,500, in Git LFS. The
+  repository root loads with `Sam3TrackerModel.from_pretrained`.
+- `engine/`: `model.py` (load, predict, zoom rule), `esri.py` (tiles and
+  chips), `outline.py` (mask to polygon, and the command).
+- `training/`: trainer, validation, the released labels and the label
+  pipeline. `training/README.md` records the dataset and the seven runs.
+- `benchmarks/`: references, saved masks, scoring SQL and results.
+  `benchmarks/README.md` records every figure.
+- `data/`: not in Git. `data/INDEX.md` lists it. It holds the mosaics, the
+  judge sheets, the run logs (`data/runs/`), all checkpoints that were kept
+  (`data/weights/`), the window masks of the training session
+  (`data/windows/`, scores in `data/windows.csv`), the tile cache of the
+  benchmark (`data/tiles/`) and the archive run (`data/archive/`).
+
+## History
+
+The work was done in `../chronoseg` on 16 December 2026 and moved here on
+17 December. `../chronoseg` keeps the Sentinel-2 method and made the flare
+clusters and reference outlines of the benchmark areas. Its Git history has
+the session notes (`PLAN.md`, `test/sam3.md`) as they stood.
+
+## State on 17 December 2026
+
+- The blind areas are spent. Run E step 3,500 scores 0.656 there, level
+  with run B (0.656) and the earlier SAM 2.1 (0.664). A new claim needs new
+  areas.
+- The reserve areas chose the checkpoint, so they are not a test.
+- No rented machine is running. Vast instance 66389061 was destroyed after
+  the benchmark.
+- Nothing is pushed. There is no remote.
+
+## Before a release
+
+- Read the SAM License and confirm that the weights can be redistributed
+  under it. The README states that they are subject to it.
+- Decide whether to publish. The model does not beat SAM 2.1 on the blind
+  areas.
+- Create the GitHub and Hugging Face remotes, as `../pelican` has.
+- `benchmarks/s2.parquet` is unreviewed. Do not load it into the archive
+  without the archive's judge.
+
+## Open items
+
+- Large plants: 0.51 on blind sites of 200 ha or more, and the widest view
+  is 10 km.
+- False positives on tidal flats, fields and housing. Run F's negatives
+  gate them at a cost in IoU (`data/weights/sam3-f3500.pt`).
+- Steps 4,000 to 5,000 of runs E and F were never scored on the areas.
+- A second proposal round, the bulk Overture round and the
+  `nosite-recheck.csv` rejects, as `training/README.md` describes.
+
+## Conventions
+
+- Minimal code, no comments, 80 columns, few dependencies. DuckDB SQL for
+  data, Python through `uv run` scripts.
+- One-line commit messages on `main`.
+- Every figure in a README comes from a file or a query in the repository.
+- Never score a model on new blind areas more than once.

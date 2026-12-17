@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run -q --script
 # /// script
 # dependencies = ["numpy", "torch", "transformers", "pillow", "requests",
-#   "shapely", "rasterio", "safetensors"]
+#   "shapely", "rasterio"]
 # ///
 import csv, json, math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -62,8 +62,8 @@ def feature(M, r):
 
 if __name__ == '__main__':
     import esri, model, torch
-    a, w = sys.argv[1:], os.environ.get('WEIGHTS', os.path.join(
-        os.path.dirname(os.path.abspath(__file__)), '../model.safetensors'))
+    a, w = sys.argv[1:], os.environ.get('WEIGHTS', os.path.dirname(
+        os.path.dirname(os.path.abspath(__file__))))
     R = list(csv.DictReader(open(a[0]))) if len(a) == 1 else [
         dict(lat=a[0], lon=a[1])]
     M = None if os.environ.get('FETCH') else model.load(w).to(

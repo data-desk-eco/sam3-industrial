@@ -10,3 +10,9 @@ pack:
 
 benchmarks/ref/points.parquet: benchmarks/points.sql benchmarks/ref/px.parquet
 	duckdb -bail -f $<
+
+benchmarks/paired.csv: benchmarks/paired.sql benchmarks/scores.csv
+	duckdb -bail -f $<
+
+benchmarks/blind.jpg: benchmarks/scores.csv
+	benchmarks/sheet.py $@ blind sources
