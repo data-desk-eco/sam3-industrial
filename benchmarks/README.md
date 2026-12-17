@@ -79,59 +79,28 @@ The masks were drawn again for this table on 17 December. The scores of 16
 December, from the training session, differ by 0.007 at most, and the join
 counts are the same.
 
-## A run on the archive's flare clusters
+## A run on the Data Desk archive
 
-We drew at the 1,743 Sentinel-2 flare clusters of the Data Desk archive
-(`data-desk/flares`) that have a persistence of 0.1 or more. The run took
-six minutes on one RTX 4090. [s2.parquet](s2.parquet) has a row for each
-cluster.
+On 17 December 2026 the model drew at 116,581 points of the Data Desk
+archive on two RTX 4090 GPUs, in about 85 minutes: the 75,000 prompts of
+the earlier SAM 2.1 drawings, every Sentinel-2 flare cluster and every
+valid methane plume of a fine sensor.
 
-| Outcome | Clusters | Median area |
-|---|---:|---:|
-| Candidate | 1,572 | 5.9 ha |
-| Clipped at the widest view | 15 | 4,282 ha |
-| Abstained | 156 | |
+The archive accepts a model's outline only after a judge, Claude Opus 5.5,
+examines it on the imagery, nine outlines at a time. An outline with a
+score below 0.5 does not go to the judge: in a sample, the judge accepted
+none of 32 such outlines. Outlines that share more than half of their area
+are one outline.
 
-Nobody has reviewed these outlines. 387 are under 1 ha, which is the size of
-a flare pit or a well pad and not of a plant. 455 share more than half of
-their area with the outline of another cluster. 1,264 candidates have a
-score of 0.5 or more. The archive marks 1,257 of the 1,743 clusters as
-likely sun glint, and the run did not exclude them.
+| | Prompts | Outlines for the judge | Accepted |
+|---|---:|---:|---:|
+| Prompts of the earlier drawings | 74,856 | 48,803 | 27,789 |
+| Flare clusters and plumes | 80,784 | 10,100 | 6,233 |
 
-### The archive's judge on a sample
-
-The Data Desk archive accepts a model's outline only after its
-contact-sheet judge, Claude Opus 5.5 on nine outlines at a time. We gave
-it 90 of these outlines, 18 from each of five size bands in hash order
-([judge.csv](judge.csv)). It accepted 24. None of the 32 with a score
-under 0.5 passed, none of the 18 under 1 ha, and none of the 18 over
-1,000 ha, which are mostly open sea at offshore flares.
-
-The judge's rule asked for a whole plant, and it called ten outlines
-`too_small`. We read those ten on the imagery. Four are whole fenced
-blocks of a larger complex, which is the convention of the training
-labels. Four cut across a plant, and two are unclear. We rewrote the rule
-to the block convention and the judge's task to two questions: what is the
-ground inside the line, and does each side lie on a line on the ground. In
-two runs it then accepted 28 and 29 of the 90, with 5 and 4 `too_small`,
-and the runs agreed on 89 outlines. The rewritten rule is not yet in use
-on the archive's server.
-
-The archive table then applies fixed rules before a judge sees an outline.
-It drops scores under 0.5, clipped masks and outlines under 1 ha, folds an
-outline into one of a higher score that shares more than half of it,
-smooths each edge and removes the overlaps. Of the 1,743 clusters, 615
-candidates remain. The rewritten judge saw 63 of them, 21 from each size
-band ([judge-candidates.csv](judge-candidates.csv)).
-
-| Area | Candidates | Judged | Accepted | Too small | Too large | Not a facility |
-|---|---:|---:|---:|---:|---:|---:|
-| 1 to 10 ha | 367 | 21 | 8 | 1 | 0 | 11 |
-| 10 to 100 ha | 198 | 21 | 12 | 1 | 2 | 6 |
-| 100 ha or more | 50 | 21 | 13 | 4 | 3 | 1 |
-
-One outline of 1 to 10 ha was `wrong_place`. At these rates the judge
-would accept about 280 of the 615 candidates.
+The judge's main faults were `not_a_facility` (12,677 of the 48,803),
+`too_large` (3,373), `too_small` (3,337) and `wrong_place` (1,627). The
+SAM 2.1 model had 24,216 accepted outlines at the same prompts, under an
+earlier rule of the judge.
 
 ## Reproduce
 

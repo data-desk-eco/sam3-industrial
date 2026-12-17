@@ -1,7 +1,7 @@
 ---
 license: other
 license_name: sam-license
-license_link: SAM-LICENSE
+license_link: https://huggingface.co/data-desk/sam3-industrial/blob/main/SAM-LICENSE
 library_name: transformers
 base_model: facebook/sam3
 pipeline_tag: mask-generation
