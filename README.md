@@ -1,6 +1,7 @@
 ---
 license: other
 license_name: sam-license
+license_link: SAM-LICENSE
 library_name: transformers
 base_model: facebook/sam3
 pipeline_tag: mask-generation
@@ -123,7 +124,7 @@ contributors](https://www.openstreetmap.org/copyright) and [Overture Maps
 Foundation](https://overturemaps.org/).
 
 The code is under the [Apache License 2.0](LICENSE). The weights derive from
-SAM 3 and are subject to the [SAM
-License](https://huggingface.co/facebook/sam3/blob/main/LICENSE). The
+SAM 3 and are distributed under the [SAM License](SAM-LICENSE), as that
+license requires of a derivative work. The
 [training labels](training/labels.parquet) derive from OpenStreetMap and are
 under the [ODbL](https://opendatacommons.org/licenses/odbl/).

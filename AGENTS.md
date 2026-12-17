@@ -58,8 +58,8 @@ describes the drawing runs.
 
 ## Before a release
 
-- Read the SAM License and confirm that the weights can be redistributed
-  under it. The README states that they are subject to it.
+- The SAM License (`SAM-LICENSE`) lets a derivative be distributed under
+  the same terms, with a copy of the license. Checked on 17 December 2026.
 - Aerial links the model name on a facility card to
   `huggingface.co/data-desk/sam3-industrial`. That page does not exist
   yet.
