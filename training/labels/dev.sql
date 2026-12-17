@@ -3,13 +3,16 @@ set geometry_always_xy = true;
 create macro a(t) as
   'https://s3.WAW3-2.cloudferro.com/data-desk-archive/' || t;
 create table n as select split_part(l, ' ', 1) name, filename f
-from read_csv(['test/nearby', 'test/patches', 'test/other'], delim = '\t',
-  header = false, filename = true, columns = {'l': 'varchar'});
+from read_csv(['training/labels/ref/nearby', 'training/labels/ref/patches',
+  'training/labels/ref/other'], delim = '\t', header = false, filename = true,
+  columns = {'l': 'varchar'});
 create table win as select name, st_transform(st_makeenvelope(x0 - 5e3,
   ytop - 10 * wy - 5e3, x0 + 10 * wx + 5e3, ytop + 5e3), crs, 'OGC:CRS84',
-  true) g, name in (select name from n) dev from 'areas.csv';
+  true) g, name in (select name from n) dev
+from 'training/labels/ref/areas.csv';
 create table w as select g from win where not dev
-union all select st_buffer(st_geomfromtext(wkt), .05) from 'area/bulk/fac.csv';
+union all select st_buffer(st_geomfromtext(wkt), .05)
+from 'training/labels/ref/bulk.csv';
 create table s as select replace(id, 'FACILITY:', '') id
 from read_parquet(a('data-desk/source/outlines.parquet'))
 where steps[1] = 'site' and outcome not in ('queued', 'published')

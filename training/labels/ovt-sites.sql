@@ -6,8 +6,9 @@ create macro la(y, z) as
 create macro env(x0, y0, w, h, z) as st_makeenvelope(lo(x0, z),
   la(y0 + h, z), lo(x0 + w, z), la(y0, z));
 create table x as select st_transform(st_makeenvelope(x0, ytop - 10 * wy,
-  x0 + 10 * wx, ytop), crs, 'OGC:CRS84', true) g from 'areas.csv'
-union all select st_geomfromtext(wkt) from 'area/bulk/fac.csv';
+  x0 + 10 * wx, ytop), crs, 'OGC:CRS84', true) g
+from 'training/labels/ref/areas.csv'
+union all select st_geomfromtext(wkt) from 'training/labels/ref/bulk.csv';
 create table m as from 'data/ovt/cand-meta.csv';
 create table c as select distinct c.*, split, env(x0, y0, c.w, h, z) g
 from 'data/ovt/chips.csv' c join m using (id);

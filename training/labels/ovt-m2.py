@@ -18,9 +18,10 @@ L = c.sql(f"""select id, ha, coalesce(name, '') || ' ' || coalesce(ind, '')
 print(len(L), flush=True)
 X = [shapely.from_wkt(w) for (w,) in c.sql("""select st_astext(
   st_transform(st_makeenvelope(x0 - 5e3, ytop - 10 * wy - 5e3,
-  x0 + 10 * wx + 5e3, ytop + 5e3), crs, 'OGC:CRS84', true)) from 'areas.csv'
+  x0 + 10 * wx + 5e3, ytop + 5e3), crs, 'OGC:CRS84', true))
+  from 'training/labels/ref/areas.csv'
   union all select st_astext(st_buffer(st_geomfromtext(wkt), .05))
-  from 'area/bulk/fac.csv'""").fetchall()]
+  from 'training/labels/ref/bulk.csv'""").fetchall()]
 F = [shapely.from_wkt(w) for (w,) in c.sql(
     "select wkt from 'data/fac.csv'").fetchall()]
 C = [shapely.from_wkt(w) for (w,) in c.sql(

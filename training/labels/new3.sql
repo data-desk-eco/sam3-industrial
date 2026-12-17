@@ -8,9 +8,10 @@ create macro dist(p, q, lon, lat) as st_distance(utm(p, lon, lat),
   utm(q, lon, lat));
 create table w as select st_transform(st_makeenvelope(x0 - 5e3,
   ytop - 10 * wy - 5e3, x0 + 10 * wx + 5e3, ytop + 5e3), crs, 'OGC:CRS84',
-  true) g from 'areas.csv'
+  true) g
+from 'training/labels/ref/areas.csv'
 union all select st_buffer(st_geomfromtext(wkt), .05)
-from 'area/bulk/fac.csv';
+from 'training/labels/ref/bulk.csv';
 create table f as select * exclude (wkt), st_geomfromtext(wkt) g
 from 'data/fac.csv';
 create table ok as select f.* from f join 'data/sites.csv' using (id);

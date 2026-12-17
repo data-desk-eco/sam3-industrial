@@ -4,8 +4,9 @@ create macro lo(x, z) as x / (256 * 2 ^ z) * 360 - 180;
 create macro la(y, z) as
   degrees(atan(sinh(pi() * (1 - 2 * y / (256 * 2 ^ z)))));
 create table x as select st_transform(st_makeenvelope(x0, ytop - 10 * wy,
-  x0 + 10 * wx, ytop), crs, 'OGC:CRS84', true) g from 'areas.csv'
-union all select st_geomfromtext(wkt) from 'area/bulk/fac.csv';
+  x0 + 10 * wx, ytop), crs, 'OGC:CRS84', true) g
+from 'training/labels/ref/areas.csv'
+union all select st_geomfromtext(wkt) from 'training/labels/ref/bulk.csv';
 create table c as select c.*, split, (id, k) not in (select (id, k)
   from 'data/chips.csv') new, st_makeenvelope(lo(x0, z), la(y0 + h, z),
   lo(x0 + c.w, z), la(y0, z)) g

@@ -8,8 +8,9 @@ create macro lo(x, z) as x / (256 * 2 ^ z) * 360 - 180;
 create macro la(y, z) as
   degrees(atan(sinh(pi() * (1 - 2 * y / (256 * 2 ^ z)))));
 create table x as select st_transform(st_makeenvelope(x0, ytop - 10 * wy,
-  x0 + 10 * wx, ytop), crs, 'OGC:CRS84', true) g from 'areas.csv'
-union all select st_geomfromtext(wkt) from 'area/bulk/fac.csv';
+  x0 + 10 * wx, ytop), crs, 'OGC:CRS84', true) g
+from 'training/labels/ref/areas.csv'
+union all select st_geomfromtext(wkt) from 'training/labels/ref/bulk.csv';
 create table grey as select id, k from 'data/grey.csv' where bad;
 create table s as select f.*, st_geomfromtext(wkt) g, c.country,
   case when lon between -97.6 and -88.5 and lat between 27 and 31.2

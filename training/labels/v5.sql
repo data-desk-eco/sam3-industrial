@@ -48,10 +48,12 @@ create table pts as select * from (from 'data/points-ok-v3.csv'
   union all by name from p0)
 qualify row_number() over (partition by detection order by metres, id) = 1;
 create table x as select st_transform(st_makeenvelope(x0, ytop - 10 * wy,
-  x0 + 10 * wx, ytop), crs, 'OGC:CRS84', true) g from 'areas.csv'
-where name in (select split_part(l, ' ', 1) from read_csv(['test/reserve',
-  'test/blind'], delim = '\t', header = false, columns = {'l': 'varchar'}))
-union all select st_geomfromtext(wkt) from 'area/bulk/fac.csv';
+  x0 + 10 * wx, ytop), crs, 'OGC:CRS84', true) g
+from 'training/labels/ref/areas.csv'
+where name in (select split_part(l, ' ', 1) from read_csv([
+  'training/labels/ref/reserve', 'training/labels/ref/blind'],
+  delim = '\t', header = false, columns = {'l': 'varchar'}))
+union all select st_geomfromtext(wkt) from 'training/labels/ref/bulk.csv';
 create table s as select o.id, o.kind, o.tier, o.hectares, o.lat, o.lon,
   o.region, st_geomfromtext(f.wkt) g from 'data/sites-v3.csv' o
 join 'data/fac.csv' f using (id)
@@ -76,7 +78,7 @@ create table cc as with recursive r(id, g) as (select id, id from s
 select id, min(g) "group" from r group by id;
 create table asa as select st_transform(st_buffer(st_makeenvelope(x0,
   ytop - 10 * wy, x0 + 10 * wx, ytop), 3e4), crs, 'OGC:CRS84', true) g
-from 'areas.csv' where name = 'asaluyeh';
+from 'training/labels/ref/areas.csv' where name = 'asaluyeh';
 create table gs as select "group", if(bool_or(region = 'Iran' or exists (
   from hold where s.lon between x0 and x1 and s.lat between y0 and y1))
   and not bool_or(st_intersects(s.g, (select g from asa))), 'val', 'train')

@@ -2,9 +2,10 @@ load spatial;
 set geometry_always_xy = true;
 create table w as select st_transform(st_makeenvelope(x0 - 5e3,
   ytop - 10 * wy - 5e3, x0 + 10 * wx + 5e3, ytop + 5e3), crs, 'OGC:CRS84',
-  true) g from 'areas.csv'
+  true) g
+from 'training/labels/ref/areas.csv'
 union all select st_buffer(st_geomfromtext(wkt), .05)
-from 'area/bulk/fac.csv';
+from 'training/labels/ref/bulk.csv';
 create table p as select floor(st_x(c) / .02)::int i,
   floor(st_y(c) / .02)::int j, ha
 from (select st_centroid(g) c, ha from 'data/ovt/lu.parquet'

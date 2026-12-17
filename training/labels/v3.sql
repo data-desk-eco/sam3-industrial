@@ -34,8 +34,9 @@ create table p as select f.* from 'data/flares3.csv' f join acc
 copy (from 'data/points-ok.csv' union all by name from p order by all)
 to 'data/points-ok-v3.csv';
 create table x as select st_transform(st_makeenvelope(x0, ytop - 10 * wy,
-  x0 + 10 * wx, ytop), crs, 'OGC:CRS84', true) g from 'areas.csv'
-union all select st_geomfromtext(wkt) from 'area/bulk/fac.csv';
+  x0 + 10 * wx, ytop), crs, 'OGC:CRS84', true) g
+from 'training/labels/ref/areas.csv'
+union all select st_geomfromtext(wkt) from 'training/labels/ref/bulk.csv';
 create table old as select * exclude (w) from 'data/sites.csv';
 create table s as select f.id, f.kind, f.tier, f.hectares, f.lat, f.lon,
   st_geomfromtext(f.wkt) g, case when f.lon between -97.6 and -88.5

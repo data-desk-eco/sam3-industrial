@@ -6,9 +6,10 @@ create macro utm(g, lon, lat) as st_transform(g, 'EPSG:4326',
   'EPSG:' || (32601 + 100 * (lat < 0)::int + ((lon + 180) // 6)::int));
 create table w as select st_transform(st_makeenvelope(x0 - 5e3,
   ytop - 10 * wy - 5e3, x0 + 10 * wx + 5e3, ytop + 5e3), crs, 'OGC:CRS84',
-  true) g from 'areas.csv'
+  true) g
+from 'training/labels/ref/areas.csv'
 union all select st_buffer(st_geomfromtext(wkt), .05)
-from 'area/bulk/fac.csv';
+from 'training/labels/ref/bulk.csv';
 create table s as select replace(id, 'FACILITY:', '') id, "set", outcome,
   geometry g, list_contains(steps, 'revised') or ("set" != 'heavy'
   and (len(adds) > 0 or len(cuts) > 0)) revised

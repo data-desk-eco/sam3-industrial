@@ -6,9 +6,9 @@ create macro a(t) as
 create table s as from 'data/sites-v4.csv';
 create table w as select st_transform(st_makeenvelope(x0 - 5e3,
   ytop - 10 * wy - 5e3, x0 + 10 * wx + 5e3, ytop + 5e3), crs, 'OGC:CRS84',
-  true) g, name from 'areas.csv'
+  true) g, name from 'training/labels/ref/areas.csv'
 union all select st_buffer(st_geomfromtext(wkt), .05), 'bulk'
-from 'area/bulk/fac.csv';
+from 'training/labels/ref/bulk.csv';
 create table hold(name varchar, lon double, lat double, r varchar);
 insert into hold values ('Rotterdam', 4.2, 51.92, 'Netherlands'),
   ('Dongying', 118.95, 38.1, 'China'), ('Mesaieed', 51.55, 24.97, 'Qatar'),
