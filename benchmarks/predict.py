@@ -43,8 +43,8 @@ for n in sys.argv[2:]:
     x0, y0, W, H = (int(float(w[k])) for k in ('x0', 'ytop', 'wx', 'wy'))
     ll = Transformer.from_crs(w['crs'], 4326, always_xy=True).transform
     xy = Transformer.from_crs(4326, w['crs'], always_xy=True).transform
-    S = duckdb.sql(f"select j, r, c from '{B}/ref/{n}/{K}.parquet' "
-                   'order by j').fetchall()
+    S = duckdb.sql(f"select j, r, c from '{B}/ref/{K}.parquet' "
+                   f"where area = '{n}' order by j").fetchall()
     R = {}
     for j, r, c in S:
         lon, lat = ll(x0 + 10 * c + 5, y0 - 10 * r - 5)

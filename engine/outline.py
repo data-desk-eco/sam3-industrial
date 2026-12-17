@@ -31,10 +31,20 @@ def shape(m, s, inv, least=.17):
     return p if ha(p) >= .1 else None
 
 
-def outline(M, lat, lon, get=None, least=.17):
+def cached(z, x, y, T=os.environ.get('TILES')):
+    import esri
+    if not T: return esri.esri(z, x, y)
+    f = f'{T}/{z}/{x}/{y}'
+    if os.path.exists(f): return open(f, 'rb').read()
+    if b := esri.esri(z, x, y):
+        os.makedirs(os.path.dirname(f), exist_ok=True)
+        open(f, 'wb').write(b)
+    return b
+
+
+def outline(M, lat, lon, get=cached, least=.17):
     import esri, model
-    k, m, s, (_, inv) = model.zoom(M, lambda k: esri.chip(
-        lat, lon, -k, get or esri.esri))
+    k, m, s, (_, inv) = model.zoom(M, lambda k: esri.chip(lat, lon, -k, get))
     g = shape(m, float(s), inv, least)
     return g, float(s), k, bool(model.edge(m) >= .02)
 
@@ -51,12 +61,19 @@ def feature(M, r):
 
 
 if __name__ == '__main__':
-    import model, torch
+    import esri, model, torch
     a, w = sys.argv[1:], os.environ.get('WEIGHTS', os.path.join(
         os.path.dirname(os.path.abspath(__file__)), '../model.safetensors'))
     R = list(csv.DictReader(open(a[0]))) if len(a) == 1 else [
         dict(lat=a[0], lon=a[1])]
-    M = model.load(w).to('cuda' if torch.cuda.is_available() else 'mps'
-                         if torch.backends.mps.is_available() else 'cpu').eval()
+    M = None if os.environ.get('FETCH') else model.load(w).to(
+        'cuda' if torch.cuda.is_available() else 'mps'
+        if torch.backends.mps.is_available() else 'cpu').eval()
+    if M is None:
+        for r in R:
+            for k in range(3):
+                try: esri.chip(float(r['lat']), float(r['lon']), -k, cached)
+                except OSError as e: print(e, file=sys.stderr)
+        sys.exit()
     json.dump(dict(type='FeatureCollection',
                    features=[feature(M, r) for r in R]), sys.stdout)
