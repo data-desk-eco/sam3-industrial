@@ -78,6 +78,8 @@ if __name__ == '__main__':
                 except OSError as e: print(e, file=sys.stderr)
         sys.exit()
     print('{"type": "FeatureCollection", "features": [')
-    for j, r in enumerate(R):
-        print(',' * (j > 0) + json.dumps(feature(M, r)), flush=True)
+    try:
+        for j, r in enumerate(R):
+            print(',' * (j > 0) + json.dumps(feature(M, r)), flush=True)
+    except KeyboardInterrupt: pass
     print(']}')
