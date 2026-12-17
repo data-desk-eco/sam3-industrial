@@ -31,9 +31,9 @@ def outline(M, lat, lon, get):
         im, inv = chip(lat, lon, dz, get)
         m, s = predict(M, im)
         g = shape(m, s, inv)
-        if dz or g and np.r_[m[0], m[-1], m[:, 0], m[:, -1]].mean() < .02:
+        if dz or np.r_[m[0], m[-1], m[:, 0], m[:, -1]].mean() < .02:
             break
-    return (g, s) if g else (None, 0)
+    return g, s
 
 
 load = lambda w: Sam2Model.from_pretrained(w).eval()
