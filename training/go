@@ -1,0 +1,16 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+export SEED=${SEED:-0} SAMPLES=${SAMPLES:-36000} CKPT=${CKPT:-1000}
+export HF_HUB_OFFLINE=1 DATA=${DATA:-data} MODEL=${MODEL:-facebook/sam3}
+O=$DATA
+rm -f $O/val-sam3*.csv
+python training/samples.py
+python -c "import duckdb; duckdb.sql(\"\"\"copy (select kind, k, exterior,
+  neighbours, count(*) n, count(distinct id) sites from '$O/samples.csv'
+  group by rollup (kind, k, exterior, neighbours) order by all)
+  to '$O/mix.csv'\"\"\")"
+cat $O/mix.csv
+CUDA_VISIBLE_DEVICES=${GPU:-0} \
+  nohup python training/train.py $O/sam3 >$O/sam3.log 2>&1 &
+nohup sh training/vals >$O/val.log 2>&1 &

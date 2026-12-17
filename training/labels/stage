@@ -1,0 +1,49 @@
+#!/bin/sh
+cd "$(dirname "$0")/../.." && E=data && V=${V:-v5} && OUT=${OUT:-up-$V}
+u() { uv run -q --with requests,pillow,shapely,duckdb,numpy python "$@"; }
+rm -rf $E/$OUT
+mkdir -p $E/$OUT/m-others
+duckdb -noheader -list -c "select id || '.' || k from '$E/chips-$V.csv'" |
+while read l; do for e in jpg png others.png; do echo $l.$e; done; done |
+sort > $E/$OUT/files.txt
+while read f; do [ -f $E/m/$f ] || [ ! -f $E/ovt/m/$f ] ||
+  ln $E/ovt/m/$f $E/m/$f; [ -f $E/m/$f ] || echo missing $f
+done < $E/$OUT/files.txt
+W='uv run -q --with requests,pillow,shapely,duckdb,numpy python'
+env PO=$E/points-ok-$V.csv V=-$V $W training/labels/points.py
+sed "s|$E/sites.csv|$E/sites-$V.csv|; s|$E/points.csv|$E/points-$V.csv|;
+  s|chips-v2.csv|chips-$V.csv|; s|$E/counts.csv|$E/counts-$V.csv|" \
+  training/labels/counts.sql | duckdb > /dev/null
+G=$(ls $E/fac.csv $E/pieces.csv $E/dev.csv $E/dev2.csv $E/prop.csv \
+  $E/ovt-fac.csv 2>/dev/null | sed "s/.*/'&'/" | paste -sd, -)
+duckdb -c "copy (select id, wkt from read_csv([$G], union_by_name = true)
+  where id in (select id from '$E/sites-$V.csv')
+  qualify row_number() over (partition by id) = 1) to '$E/geom-$V.csv'"
+ids=$(duckdb -noheader -list -c "load spatial;
+  set geometry_always_xy = true;
+  create macro lo(x, z) as x / (256 * 2 ^ z) * 360 - 180;
+  create macro la(y, z) as
+    degrees(atan(sinh(pi() * (1 - 2 * y / (256 * 2 ^ z)))));
+  create table nw as select id, st_geomfromtext(wkt) g from '$E/geom-$V.csv'
+  where id not in (select id from '$E/sites-v3.csv');
+  select distinct c.id from '$E/chips-$V.csv' c join nw
+  on st_intersects(st_makeenvelope(lo(x0, z), la(y0 + h, z), lo(x0 + w, z),
+  la(y0, z)), nw.g) where c.id in (select id from '$E/sites-v3.csv')")
+rm -rf $E/m-others-$V
+env V=-$V GEOM=$E/geom-$V.csv $W training/labels/others.py m-others-$V $ids
+u -c "
+import os, numpy as np; from PIL import Image
+for f in os.listdir('$E/m-others-$V'):
+    b = '$E/m-others/' + f
+    b = b if os.path.exists(b) else '$E/m/' + f
+    o = '$E/m-others-$V/' + f
+    if (np.asarray(Image.open(o)) == np.asarray(Image.open(b))).all():
+        os.remove(o)"
+cp $E/m-others/* $E/$OUT/m-others/; cp $E/m-others-$V/* $E/$OUT/m-others/
+cp $E/sites-$V.csv $E/chips-$V.csv $E/points-$V.csv $E/points-ok-$V.csv \
+  $E/skipped-$V.csv $E/counts-$V.csv $E/$OUT/
+(cd $E/m && xargs stat -f %z < ../$OUT/files.txt) |
+  awk '{n++; s += $1} END {printf "files %d bytes %.0f\n", n, s}'
+echo others $(ls $E/$OUT/m-others | wc -l) \
+  bytes $(find $E/$OUT -type f -exec stat -f %z {} + |
+  awk '{s += $1} END {printf "%.0f", s}')

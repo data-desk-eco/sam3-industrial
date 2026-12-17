@@ -1,0 +1,27 @@
+#!/bin/sh
+cd "$(dirname "$0")/../.." && E=data
+S=""; F=""; N=""; C=""
+while read p q fac fl nb ch; do
+  [ -f $E/$fac ] && [ -f $E/$ch ] || continue
+  S="$S union all by name select id, archive_id, kind, tier, hectares, lat,
+    lon, wkt, '$p' p, '$q' q from '$E/$fac'"
+  F="$F union all by name from '$E/$fl'"
+  N="$N union all by name select '$p' p, * from '$E/$nb'"
+  C="$C union all by name select * from '$E/$ch' where id in (select id
+    from '$E/$fac')"
+done <<L
+G H pieces-r1.csv flares-split.csv judge/g/flares.csv chips-split.csv
+I J pieces-r2.csv flares-r2.csv judge/g/flares.csv chips-split2.csv
+K L dev.csv flares-dev.csv judge/k/flares.csv chips-dev.csv
+R S dev2.csv flares-dev2.csv judge/r/flares.csv chips-dev2.csv
+P2 Q2 prop.csv flares-prop.csv judge/p2/flares.csv chips-prop.csv
+P3 Q3 prop.csv flares-prop.csv judge/p2/flares.csv chips-prop.csv
+M N ovt-fac.csv empty-flares.csv empty-num.csv ovt/chips.csv
+L
+x() { echo "$1" | sed '1s/^ union all by name //'; }
+{ echo "load spatial;"
+  echo "create table src as $(x "$S");"
+  echo "create table cf as $(x "$F");"
+  echo "create table nf as $(x "$N");"
+  echo "create table ch as select distinct * from ($(x "$C"));"
+  cat training/labels/v5.sql; } | duckdb

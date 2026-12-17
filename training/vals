@@ -1,0 +1,7 @@
+#!/bin/sh
+O=${DATA:-data} n=$((SAMPLES / ${BATCH:-6}))
+for s in $( (seq $CKPT $CKPT $n; echo $n) | sort -un); do
+  until [ $O/sam3-$s.pt -nt $O/samples.csv ]; do sleep 20; done
+  CUDA_VISIBLE_DEVICES=${VGPU:-1} python training/val.py $O/val-sam3.csv \
+    $O/sam3-$s.pt
+done
