@@ -21,8 +21,8 @@ plant, and not the whole industrial zone.
 We trained it on 1,926 outlines from OpenStreetMap and Overture Maps that
 Claude judges checked against Esri World Imagery, for use in Data Desk's
 [Aerial](https://aerial.datadesk.eco/) map. One training run takes about 70
-minutes on one rented GPU. A drawing takes about 12 seconds on an M2 MacBook
-Air, most of it loading the model.
+minutes on one rented GPU. One drawing takes about 12 seconds on an M2 MacBook
+Air, with the model load.
 
 On 12 blind areas, the model scores a mean intersection over union (IoU) of
 0.66 at flare prompts. Stock SAM 3 scores 0.28. The fine-tuned SAM 2.1 model
