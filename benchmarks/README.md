@@ -103,22 +103,35 @@ likely sun glint, and the run did not exclude them.
 The Data Desk archive accepts a model's outline only after its
 contact-sheet judge, Claude Opus 5.5 on nine outlines at a time. We gave
 it 90 of these outlines, 18 from each of five size bands in hash order
-([judge.csv](judge.csv)).
+([judge.csv](judge.csv)). It accepted 24. None of the 32 with a score
+under 0.5 passed, none of the 18 under 1 ha, and none of the 18 over
+1,000 ha, which are mostly open sea at offshore flares.
 
-| Area | Judged | Accepted | Too small | Not a facility | Other fault |
-|---|---:|---:|---:|---:|---:|
-| Under 1 ha | 18 | 0 | 0 | 18 | 0 |
-| 1 to 10 ha | 18 | 6 | 1 | 10 | 1 |
-| 10 to 100 ha | 18 | 6 | 3 | 8 | 1 |
-| 100 to 1,000 ha | 18 | 12 | 6 | 0 | 0 |
-| Over 1,000 ha | 18 | 0 | 0 | 18 | 0 |
+The judge's rule asked for a whole plant, and it called ten outlines
+`too_small`. We read those ten on the imagery. Four are whole fenced
+blocks of a larger complex, which is the convention of the training
+labels. Four cut across a plant, and two are unclear. We rewrote the rule
+to the block convention and the judge's task to two questions: what is the
+ground inside the line, and does each side lie on a line on the ground. In
+two runs it then accepted 28 and 29 of the 90, with 5 and 4 `too_small`,
+and the runs agreed on 89 outlines. The rewritten rule is not yet in use
+on the archive's server.
 
-The judge accepted no outline with a score under 0.5 (32 outlines) and 16
-of the 22 with a score of 0.85 or more. The other six were `too_small`:
-the outline is one fenced block of a larger plant, which is the convention
-of the training labels and not that of the judge. Of the nine
-outlines over 1,000 ha that we inspected, seven are open sea at offshore
-flares and two are coast.
+The archive table then applies fixed rules before a judge sees an outline.
+It drops scores under 0.5, clipped masks and outlines under 1 ha, folds an
+outline into one of a higher score that shares more than half of it,
+smooths each edge and removes the overlaps. Of the 1,743 clusters, 615
+candidates remain. The rewritten judge saw 63 of them, 21 from each size
+band ([judge-candidates.csv](judge-candidates.csv)).
+
+| Area | Candidates | Judged | Accepted | Too small | Too large | Not a facility |
+|---|---:|---:|---:|---:|---:|---:|
+| 1 to 10 ha | 367 | 21 | 8 | 1 | 0 | 11 |
+| 10 to 100 ha | 198 | 21 | 12 | 1 | 2 | 6 |
+| 100 ha or more | 50 | 21 | 13 | 4 | 3 | 1 |
+
+One outline of 1 to 10 ha was `wrong_place`. At these rates the judge
+would accept about 280 of the 615 candidates.
 
 ## Reproduce
 

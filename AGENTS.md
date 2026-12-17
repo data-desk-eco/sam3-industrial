@@ -48,12 +48,22 @@ the session notes (`PLAN.md`, `test/sam3.md`) as they stood.
   private table `data-desk/outline_trials`, which no other table reads.
   `../data-desk/docs/archive/canonical.md` describes the table. To deliver
   a new run, name the GeoJSON for the model and hand over every file:
-  `fetch/research trials MODEL.geojson`, then
+  `fetch/research trials sam3-industrial.geojson`, then
   `make publish/data_desk/private/outline_trials`, in `../data-desk/etl`
   under `data-desk env`.
 - Review the run at
-  `https://aerial.datadesk.eco/?layer=data-desk/outline_trials`. The page
+  `https://aerial.datadesk.eco/?layer=data-desk/outline-trials`. The page
   hides the facility outlines.
+- The archive names this model `sam3-industrial`. The table gates, smooths
+  and de-duplicates the outlines: 615 of 1,743 are candidates.
+- `../data-desk` has one local commit that is not pushed: the judge's rule
+  as the block convention (`etl/judge/rule.md`, `tasks/check.md`,
+  `tasks/examine.md`). It changes how the server judges every facility.
+  Louis decides when it goes live.
+- The pipeline treats a model named `sam…` as the old SAM 2.1
+  (`outline_prompts.sql`, `targets.sql`, `outline_candidates.sql`, and
+  Aerial's `card/facility.js`). Change that before `fetch/segments` draws
+  with this model.
 - The next step into the facilities system is a model option in
   `../data-desk/etl/fetch/segments`, so that its drawings reach the judge.
 
