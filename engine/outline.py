@@ -3,12 +3,12 @@
 # dependencies = ["numpy", "torch", "transformers", "pillow", "requests",
 #   "shapely", "rasterio"]
 # ///
-import csv, json, math, os, sys
+import csv, datetime, json, math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, shapely
 from rasterio import Affine, features
 
-N = 1024
+N, MODEL = 1024, 'sam3-industrial'
 
 
 def ha(g):
@@ -38,7 +38,8 @@ def cached(z, x, y, T=os.environ.get('TILES')):
     if os.path.exists(f): return open(f, 'rb').read()
     if b := esri.esri(z, x, y):
         os.makedirs(os.path.dirname(f), exist_ok=True)
-        open(f, 'wb').write(b)
+        open(t := f'{f}.{os.getpid()}', 'wb').write(b)
+        os.replace(t, f)
     return b
 
 
@@ -57,7 +58,8 @@ def feature(M, r):
                 properties=r | dict(
                     outcome='clipped' if g and e else 'candidate' if g
                     else 'abstained', score=round(s, 3), level=k,
-                    hectares=g and round(ha(g), 1)))
+                    hectares=g and round(ha(g), 1), model=MODEL,
+                    drawn=str(datetime.date.today())))
 
 
 if __name__ == '__main__':
@@ -75,5 +77,7 @@ if __name__ == '__main__':
                 try: esri.chip(float(r['lat']), float(r['lon']), -k, cached)
                 except OSError as e: print(e, file=sys.stderr)
         sys.exit()
-    json.dump(dict(type='FeatureCollection',
-                   features=[feature(M, r) for r in R]), sys.stdout)
+    print('{"type": "FeatureCollection", "features": [')
+    for j, r in enumerate(R):
+        print(',' * (j > 0) + json.dumps(feature(M, r)), flush=True)
+    print(']}')
