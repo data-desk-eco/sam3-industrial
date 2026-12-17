@@ -98,6 +98,28 @@ their area with the outline of another cluster. 1,264 candidates have a
 score of 0.5 or more. The archive marks 1,257 of the 1,743 clusters as
 likely sun glint, and the run did not exclude them.
 
+### The archive's judge on a sample
+
+The Data Desk archive accepts a model's outline only after its
+contact-sheet judge, Claude Opus 5.5 on nine outlines at a time. We gave
+it 90 of these outlines, 18 from each of five size bands in hash order
+([judge.csv](judge.csv)).
+
+| Area | Judged | Accepted | Too small | Not a facility | Other fault |
+|---|---:|---:|---:|---:|---:|
+| Under 1 ha | 18 | 0 | 0 | 18 | 0 |
+| 1 to 10 ha | 18 | 6 | 1 | 10 | 1 |
+| 10 to 100 ha | 18 | 6 | 3 | 8 | 1 |
+| 100 to 1,000 ha | 18 | 12 | 6 | 0 | 0 |
+| Over 1,000 ha | 18 | 0 | 0 | 18 | 0 |
+
+The judge accepted no outline with a score under 0.5 (32 outlines) and 16
+of the 22 with a score of 0.85 or more. The other six were `too_small`:
+the outline is one fenced block of a larger plant, which is the convention
+of the training labels and not that of the judge. Of the nine
+outlines over 1,000 ha that we inspected, seven are open sea at offshore
+flares and two are coast.
+
 ## Reproduce
 
 ```sh
