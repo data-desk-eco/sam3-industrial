@@ -44,8 +44,18 @@ the session notes (`PLAN.md`, `test/sam3.md`) as they stood.
   under it. The README states that they are subject to it.
 - Make the GitHub repository public and add a Hugging Face remote, as
   `../pelican` has.
-- `benchmarks/s2.parquet` is unreviewed. Do not load it into the archive
-  without the archive's judge.
+- `benchmarks/s2.parquet` is unreviewed. It is in the archive only as the
+  private table `data-desk/outline_trials`, which no other table reads.
+  `../data-desk/docs/archive/canonical.md` describes the table. To deliver
+  a new run, name the GeoJSON for the model and hand over every file:
+  `fetch/research trials MODEL.geojson`, then
+  `make publish/data_desk/private/outline_trials`, in `../data-desk/etl`
+  under `data-desk env`.
+- Review the run at
+  `https://aerial.datadesk.eco/?layer=data-desk/outline_trials`. The page
+  hides the facility outlines.
+- The next step into the facilities system is a model option in
+  `../data-desk/etl/fetch/segments`, so that its drawings reach the judge.
 
 ## Open items
 
