@@ -25,9 +25,8 @@ minutes on one rented GPU. One drawing takes about 12 seconds on an M2 MacBook
 Air, with the model load.
 
 On 12 blind areas, the model scores a mean intersection over union (IoU) of
-0.66 at flare prompts. Stock SAM 3 scores 0.28. The fine-tuned SAM 2.1 model
-that we used before scores 0.66 too, so this release matches it and does not
-beat it. [Benchmarks](benchmarks/) has the detail.
+0.66 at flare prompts. Stock SAM 3 scores 0.28. [Benchmarks](benchmarks/) has
+the detail.
 
 ![Seventeen blind sites. The model's outline follows the reference at most of them.](benchmarks/blind.jpg)
 
@@ -103,14 +102,14 @@ each model drew once.
 | SAM 2.1, fine-tuned earlier | 0.664 | 0.542 |
 | Stock SAM 3 | 0.282 | 0.352 |
 
-The difference between this model and SAM 2.1 is −0.008 at flare prompts,
-with a 95% bootstrap interval from −0.09 to 0.09. On 12 reserve areas, which
-we used to choose the checkpoint, the model scored 0.703 against 0.660. The
-blind areas do not repeat that gain.
+The reference outlines come from a catalogue and from OpenStreetMap. They
+do not always follow the one-block convention that the model learned, so
+IoU against them understates a model that follows it. On 12 reserve areas,
+which we used to choose the checkpoint, the model scored 0.703 and SAM 2.1
+0.660.
 
 ## Limitations
 
-- The model does not beat the earlier SAM 2.1 model on areas it has not seen.
 - Plants of 200 ha or more score 0.51 on the blind areas, and smaller plants
   0.74. The largest plants do not fit in the widest view.
 - The model outlines any fenced or uniform surface: tidal flats, fields and

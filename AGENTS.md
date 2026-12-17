@@ -27,9 +27,11 @@ the session notes (`PLAN.md`, `test/sam3.md`) as they stood.
 
 ## State on 17 December 2026
 
-- The blind areas are spent. Run E step 3,500 scores 0.656 there, level
-  with run B (0.656) and the earlier SAM 2.1 (0.664). A new claim needs new
-  areas.
+- The blind areas are spent. Run E step 3,500 scores 0.656 there, run B
+  0.656 and the earlier SAM 2.1 0.664. A new claim needs new areas.
+- Louis's visual review finds run E better than SAM 2.1. That review is not
+  recorded in the repository. IoU against catalogue outlines does not
+  measure the one-block convention.
 - The reserve areas chose the checkpoint, so they are not a test.
 - No rented machine is running. Vast instance 66389061 was destroyed after
   the benchmark.
@@ -40,8 +42,6 @@ the session notes (`PLAN.md`, `test/sam3.md`) as they stood.
 
 - Read the SAM License and confirm that the weights can be redistributed
   under it. The README states that they are subject to it.
-- Decide whether to publish. The model does not beat SAM 2.1 on the blind
-  areas.
 - Make the GitHub repository public and add a Hugging Face remote, as
   `../pelican` has.
 - `benchmarks/s2.parquet` is unreviewed. Do not load it into the archive

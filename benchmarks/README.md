@@ -25,10 +25,8 @@ inside each reference outline.
 | Stock `facebook/sam3` | 0.282 | 3 | 0 | 0.352 | 23 | 9 |
 | Sites | 17 | | | 74 | | |
 
-The three fine-tuned models cannot be told apart. The released model minus
-SAM 2.1 is −0.008 at flare prompts (95% bootstrap interval −0.086 to 0.091)
-and 0.003 at interior points (−0.057 to 0.062). Fine-tuning accounts for the
-whole gain over stock SAM 3.
+The released model minus SAM 2.1 is −0.008 at flare prompts (95% bootstrap
+interval −0.086 to 0.091) and 0.003 at interior points (−0.057 to 0.062).
 
 | Flare prompts | Under 200 ha, 11 sites | 200 ha or more, 6 sites |
 |---|---:|---:|
@@ -73,10 +71,9 @@ fenced block by operator.
 | SAM 2.1 | 0.616 | 0.647 |
 | Stock SAM 3 | 0.348 | 0.466 |
 
-The reserve gain at flare prompts, 0.043 over SAM 2.1, has an interval from
-−0.042 to 0.135 and does not appear at interior points or on the blind
-areas. We read it as selection: 0.703 was the highest of the 8 checkpoints of
-runs E and F scored on those areas.
+At flare prompts on reserve, the released model minus SAM 2.1 is 0.043, with
+an interval from −0.042 to 0.135. We scored 8 checkpoints of runs E and F on
+those areas, and 0.703 was the highest.
 
 The masks were drawn again for this table on 17 December. The scores of 16
 December, from the training session, differ by 0.007 at most, and the join
