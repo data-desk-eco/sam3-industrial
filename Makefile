@@ -1,6 +1,7 @@
 P = e3500 b3500 sam2.1 sam3
 
-benchmarks/scores.csv: benchmarks/score.sql $(wildcard benchmarks/pred/*.parquet)
+benchmarks/scores.csv: benchmarks/score.sql \
+  $(wildcard benchmarks/pred/*.parquet)
 	duckdb -bail -f $<
 
 pack:
