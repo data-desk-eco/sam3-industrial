@@ -8,7 +8,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import numpy as np, shapely
 from rasterio import Affine, features
 
-N, MODEL = 1024, 'sam3-industrial'
+N, MODEL = 1024, 'sam3-industrial-0.1.0'
 
 
 def ha(g):
