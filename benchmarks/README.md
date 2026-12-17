@@ -94,7 +94,7 @@ are one outline.
 
 | | Prompts | Outlines for the judge | Accepted |
 |---|---:|---:|---:|
-| Prompts of the earlier drawings | 74,856 | 48,803 | 27,789 |
+| Prompts of the earlier drawings | 75,614 | 48,803 | 27,789 |
 | Flare clusters and plumes | 80,784 | 10,100 | 6,233 |
 
 The judge's main faults were `not_a_facility` (12,677 of the 48,803),
