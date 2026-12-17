@@ -45,7 +45,7 @@ outline, and 17 sites give an interval of about ±0.09. The reference is the
 Data Desk catalogue and OpenStreetMap, which do not always follow the
 one-block convention of the training labels. At Lemont, Binzhou and Dushanzi
 the [sheet](blind.jpg) shows a reference that takes a different parcel from
-the one the models drew. The training set of the SAM 2.1 model is not
+the one the released model drew. The training set of the SAM 2.1 model is not
 recorded here, and it can include outlines in these areas.
 
 ## Reserve and development areas

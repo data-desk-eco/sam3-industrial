@@ -32,8 +32,7 @@ beat it. [Benchmarks](benchmarks/) has the detail.
 ![Seventeen blind sites. The model's outline follows the reference at most of them.](benchmarks/blind.jpg)
 
 ***The 17 blind sites that hold a flare.*** *White marks the reference, cyan
-this model, orange the earlier SAM 2.1 model and yellow the prompts. Each
-title gives the IoU of this model and of SAM 2.1.*
+the model and yellow the prompts. Each title gives the IoU.*
 
 ## How to use it
 

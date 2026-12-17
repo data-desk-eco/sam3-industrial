@@ -12,7 +12,7 @@ from scipy import ndimage
 import esri
 
 out, S, K = sys.argv[1], sys.argv[2], sys.argv[3]
-M = (('e3500', (0, 255, 255)), ('sam2.1', (255, 140, 0)))
+M = (('e3500', (0, 255, 255)),)
 P, T = 360, 'data/tiles'
 F = ImageFont.truetype('/System/Library/Fonts/Supplemental/Arial.ttf', 13)
 q = lambda s: duckdb.sql(s).fetchall()
@@ -78,7 +78,7 @@ for k, (a, s, kind, ha, I) in enumerate(R):
                 '{B}/pred/runs/{l}-{K}.parquet' where area = '{a}'
                 and j in ({','.join(str(j[0]) for j in J)})"""):
             m[l][y, x:b] = 1
-    u = t | m['e3500'] | m['sam2.1']
+    u = t | m['e3500']
     r, c = (np.flatnonzero(u.any(i)) for i in (1, 0))
     n = int(max(r[-1] - r[0], c[-1] - c[0]) * 1.3) + 20
     r0, c0 = (r[0] + r[-1] - n) // 2, (c[0] + c[-1] - n) // 2
@@ -102,5 +102,5 @@ for k, (a, s, kind, ha, I) in enumerate(R):
     sheet.paste(im, (x, y + 18))
     I = {i['model']: i['iou'] for i in I}
     D.text((x + 3, y + 2), f"{a} {kind.replace('_', ' ')}, {ha:.0f} ha: "
-           f"{I['e3500']:.2f} / {I['sam2.1']:.2f}", 'black', F)
+           f"{I['e3500']:.2f}", 'black', F)
 sheet.save(out, quality=88)
