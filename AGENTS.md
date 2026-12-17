@@ -33,7 +33,8 @@ the session notes (`PLAN.md`, `test/sam3.md`) as they stood.
 - The reserve areas chose the checkpoint, so they are not a test.
 - No rented machine is running. Vast instance 66389061 was destroyed after
   the benchmark.
-- Nothing is pushed. There is no remote.
+- `origin` is the private repository `data-desk-eco/sam3-industrial`.
+  There is no Hugging Face remote.
 
 ## Before a release
 
@@ -41,7 +42,8 @@ the session notes (`PLAN.md`, `test/sam3.md`) as they stood.
   under it. The README states that they are subject to it.
 - Decide whether to publish. The model does not beat SAM 2.1 on the blind
   areas.
-- Create the GitHub and Hugging Face remotes, as `../pelican` has.
+- Make the GitHub repository public and add a Hugging Face remote, as
+  `../pelican` has.
 - `benchmarks/s2.parquet` is unreviewed. Do not load it into the archive
   without the archive's judge.
 
